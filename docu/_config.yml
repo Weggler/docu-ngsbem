@@ -36,3 +36,8 @@ repository:
 html:
   use_issues_button: true
   use_repository_button: true
+
+# Fail the build (and therefore skip the deploy) if a notebook raises during execution
+sphinx:
+  config:
+    nb_execution_raise_on_error: true
