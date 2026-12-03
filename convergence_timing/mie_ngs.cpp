@@ -10,6 +10,27 @@ using namespace ngcomp;
 double KAPPA = 5.;
 const Complex I = Complex(0, 1);
 
+// spherical Bessel functions j_l(x), y_l(x) and derivatives j_l'(x), y_l'(x)
+// for l = 0..lmax
+//   j_l = SphericalBessel, y_l = Im SphericalHankel1 (h_l = j_l + i y_l), unscaled (scale = 1)
+//   f_0' = -f_1,  f_l' = f_{l-1} - (l+1)/x f_l
+static void spherical_bessel_jy (double x, int lmax,
+                                 FlatVector<double> j, FlatVector<double> y,
+                                 FlatVector<double> jp, FlatVector<double> yp)
+{
+  Vector<double> jj(lmax+2);
+  Vector<Complex> h(lmax+2);
+  ngsbem::SphericalBessel(lmax+1, x, 1.0, jj);
+  ngsbem::SphericalHankel1(lmax+1, x, 1.0, h);
+  for (int l = 0; l <= lmax; l++)
+    {
+      j(l) = jj(l);
+      y(l) = h(l).imag();
+      jp(l) = (l == 0) ? -jj(1) : jj(l-1) - (l+1) / x * jj(l);
+      yp(l) = (l == 0) ? -h(1).imag() : h(l-1).imag() - (l+1) / x * h(l).imag();
+    }
+}
+
 // auxiliary routine evaluate the mie series
 // r         [m]   = radius of the sphere
 // w         [m/s] = radian frequency
@@ -94,7 +115,7 @@ mie_serie_current (double ctheta, double stheta, double radius, double kappa, in
   LocalHeap lh(( 132*500));
   FlatVector<double> j_sph(lmax + 1, lh), y_sph(lmax + 1, lh);
   FlatVector<double> jp_sph(lmax + 1, lh), yp_sph(lmax + 1, lh);
-  ngsbem::SBESJY(x, lmax, j_sph, y_sph, jp_sph, yp_sph);
+  spherical_bessel_jy(x, lmax, j_sph, y_sph, jp_sph, yp_sph);
   // rbessel = std::cyl_bessel_j(1.5, x);
   // ibessel = std::cyl_neumann(1.5, x);
   double sqrt_factor = sqrt(M_PI / (2.0 * x));
