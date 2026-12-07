@@ -34,6 +34,7 @@ parts:
     numbered: False
     chapters:
       - file: ngsbem_solution/fmm
+      - file: ngsbem_solution/nearfield_potential
   - caption: Background
     numbered: False
     chapters: 

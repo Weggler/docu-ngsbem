@@ -41,6 +41,9 @@ These demos provide a hands-on view of the workflow, making the theory concrete.
 This section explains the numerical algorithms behind NGSBEM solutions.
 Start with [Fast Multipole Acceleration](ngsbem_solution/fmm.ipynb), covering
 near and far field interactions, spherical expansions, and multilevel translations.
+See [Nearfield Potential Evaluation](ngsbem_solution/nearfield_potential.ipynb)
+for evaluating the potential close to the boundary: tangent triangle projection,
+analytical singular correction, and the near/far split with FMM.
 
 **Background:** Theoretical Foundations
 
