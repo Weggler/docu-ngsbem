@@ -82,3 +82,22 @@ Using the NGSBEM solver we compute the Neumann data for varying order $p$ on a s
 * For approximation order $p=0$ the linear edge element functions are used, i.e., for a discretisation of trace space $H^{-\frac12}(\mathrm{div}_\Gamma, \Gamma)$ those funcitons are called Rao-Wilton-Glisson functions (RWG). 
 * Check out the repository's `convergence_timing` folder if you like to run this test.
 
+
+**Test 4: Maxwell far field pattern** 
+
+In applications the quantity of interest is often not the surface current but the far field pattern $\boldsymbol E_\infty$ of the scattered field,
+
+$$ \boldsymbol E(r,\theta,\phi) = \frac{e^{i\,\kappa\,r}}{r}\, \boldsymbol E_\infty(\theta,\phi) + \mathcal O\left(\frac{1}{r^2}\right). $$
+
+We consider the scattering problem of Test 3 and compute $\boldsymbol E_\infty$ from the numerical solution as shown in the demo [Maxwell PEC Indirect Method](../demos/Maxwell_DtN_indirect.ipynb). The Mie series also provides the exact far field pattern, so we compute the relative $L_2$-error of the far field pattern over all directions $(\theta,\phi)$:
+
+
+![](resources/maxwell_mie_farfield_accuracy.png) 
+
+
+**Notes:** 
+
+* The far field pattern is a smooth linear functional of the surface current. Its error decreases much faster than the error of the surface current itself: the observed rates are close to $h^{2(p+1)}$, i.e., twice the rate of Test 3.   
+* For $p=3$ the observed rate is about $7$ and stays below $8$.
+* Check out the repository's `convergence_timing` folder if you like to run this test.
+

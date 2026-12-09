@@ -46,8 +46,12 @@ kappa = 5.0
 E_inc = CF((1, 0, 0)) * exp(1j * kappa * z)
 
 
-def run_maxwell_mie(order, n):
-    reference_current = get_mie_current()
+def solve_maxwell_mie(order, n):
+    """Solve the EFIE for the surface current on the mesh of refinement level n.
+
+    Returns (mesh, j, h, elapsed), where j is the solution of V j = -M E_inc as it enters the
+    representation formula E = SL(j), h the mesh size and elapsed the time for assembly and solve.
+    """
     requested_maxh = 0.2 / n
     mesh = Mesh(
         OCCGeometry(sp).GenerateMesh(
@@ -96,6 +100,14 @@ def run_maxwell_mie(order, n):
 
     end = time.time()
     elapsed = end - start
+
+    return mesh, j, h, elapsed
+
+
+def run_maxwell_mie(order, n):
+    reference_current = get_mie_current()
+    mesh, j, h, elapsed = solve_maxwell_mie(order, n)
+    fesHDiv = j.space
 
     j.vec[:] *= kappa
 

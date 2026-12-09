@@ -106,8 +106,8 @@ $$ \mathrm{D}_{lk} = \int\limits_\Gamma \int\limits_\Gamma \displaystyle{ \frac{
 
 $$ \mathrm{K}'_{lk} = \int\limits_\Gamma \int\limits_\Gamma \displaystyle{ \frac{1}{4\,\pi} \, \big\langle \boldsymbol n(y)\times \boldsymbol v_l(y), \nabla_{x} \frac{e^{i\,\kappa\,\|x-y\|}}{\| x-y\|} } \times \boldsymbol \psi_k(y) \big\rangle\, \mathrm{d}\sigma_y \, \mathrm{d}\sigma_x    $$
 
-
 <!--
+
 #### NG-BEM Operators
 
 The discretiszation of the boundary integral equations leads to following layer potential operators:
@@ -121,15 +121,16 @@ The discretiszation of the boundary integral equations leads to following layer 
 
 - NG-BEM implements the layper potential operators based on conforming finite element spaces. 
 - The finite element spaces are either natural traces of energy spaces:
-  - The trace space $H^{-\frac12}(\mathrm{curl}_\Gamma, \Gamma)$ is naturally given by $\gamma_R$ `Hcurl`.
-  - The trace space $H^{-\frac12}(\mathrm{div}_\Gamma, \Gamma)$ is explicitely implemented as finite element (FE) space `HDivSurface`. 
+  - The trace space $H^{-\frac12}(\mathrm{curl}_\Gamma, \Gamma)$ consists of traces of $H(\mathrm{curl}, \Omega), \partial \Omega = \Gamma,$ given by `Hcurl.Trace()` 
+  - The trace space $H^{-\frac12}(\mathrm{div}_\Gamma, \Gamma)$ is explicitely implemented as finite element (FE) space `HDivSurface`. The functions are defined on the boundary and, thus, there is no need to use the `Trace()`-operator. 
 
 The Python interface functions that provide the assembly of the resulting matrices for a given mesh are given in the following table:   
 
 | Python interface  | symbol | FE trial space | FE test space | 
 |-|:-:|-|-|
 | `MaxwellSingleLayerPotentialOperator` | $\mathrm V$ | `HDivSurface` | `HDivSurface` | 
-| `MaxwellDoubleLayerPotentialOperator` | $\mathrm K$ | $\gamma_R$ `HCurl`| `HDivSurface `|
-| `MaxwellSingleLayerPotentialOperatorCurl` | $\mathrm D$ | $\gamma_R$ `HCurl` | $\gamma_R$  `HCurl `|
-| `MaxwellDoublelayerPotentialOperator` | $\mathrm K'$ | `HDivSurface` | $\gamma_R$  `HCurl` |
+| `MaxwellDoubleLayerPotentialOperator` | $\mathrm K$ | `HCurl.Trace()`| `HDivSurface `|
+| `MaxwellSingleLayerPotentialOperatorCurl` | $\mathrm D$ | $\gamma_R$ `HCurl` | `HCurl.Trace()`|
+| `MaxwellDoublelayerPotentialOperator` | $\mathrm K'$ | `HDivSurface` |  `HCurl.Trace()` |
+
 -->

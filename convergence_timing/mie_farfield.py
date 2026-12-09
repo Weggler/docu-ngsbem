@@ -1,6 +1,6 @@
 """Mie series far field of a perfectly conducting (PEC) sphere.
 
-Analytic reference for the demo Maxwell_DtN_indirect.ipynb. Follows Bohren & Huffman, "Absorption and
+Analytic reference for the convergence experiment Maxwell_Mie_Farfield_Convergence.py. Follows Bohren & Huffman, "Absorption and
 Scattering of Light by Small Particles", Ch. 4.
 
 Conventions:
