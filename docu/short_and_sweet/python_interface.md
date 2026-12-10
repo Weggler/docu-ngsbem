@@ -63,7 +63,7 @@ In practical scattering problems, the **Combined Field Integral Equation (CFIE)*
 | | - `V2 = HelmholtzSL(div(uHDiv)*ds, kappa) * div(vHDiv)*ds` |
 | Double layer operator | `K = MaxwellDL(Cross(n, uHCurl.Trace())*ds, kappa)*vHDiv*ds` |
 | Hypersingular operator | `D = kappa * D1 - (1/kappa) * D2` |
-|  | - `D1 = HelmholtzSL((Cross(n, uHCurl.Trace())*ds, kappa) * Cross(n, vHCurl.Trace())*ds` |
+|  | - `D1 = HelmholtzSL(Cross(n, uHCurl.Trace())*ds, kappa) * Cross(n, vHCurl.Trace())*ds` |
 |  | - `D2 = HelmholtzSL(curl(uHCurl.Trace())*ds, kappa) * curl(vHCurl.Trace())*ds` |
 
 
