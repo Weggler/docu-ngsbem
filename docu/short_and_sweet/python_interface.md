@@ -61,10 +61,10 @@ In practical scattering problems, the **Combined Field Integral Equation (CFIE)*
 | Single Layer operator | `V = kappa * V1 - (1/kappa) * V2` |
 | | - `V1 = HelmholtzSL(uHDiv*ds, kappa) * vHDiv*ds` |
 | | - `V2 = HelmholtzSL(div(uHDiv)*ds, kappa) * div(vHDiv)*ds` |
-| Double layer operator | `K = MaxwellDL(Cross(n, uHCurl)*ds, kappa)*vHDiv*ds` |
+| Double layer operator | `K = MaxwellDL(Cross(n, uHCurl.Trace())*ds, kappa)*vHDiv*ds` |
 | Hypersingular operator | `D = kappa * D1 - (1/kappa) * D2` |
-|  | - `D1 = HelmholtzSL((Cross(n, uHCurl)*ds, kappa) * Cross(n, vHCurl)*ds` |
-|  | - `D2 = HelmholtzSL(curl(uHCurl)*ds, kappa) * curl(vHCurl)*ds` |
+|  | - `D1 = HelmholtzSL(Cross(n, uHCurl.Trace())*ds, kappa) * Cross(n, vHCurl.Trace())*ds` |
+|  | - `D2 = HelmholtzSL(curl(uHCurl.Trace())*ds, kappa) * curl(vHCurl.Trace())*ds` |
 
 
 ---
@@ -98,8 +98,8 @@ These operators **do not produce matrices**.  Instead, they evaluate the **field
 | Potential | Interface |
 |---|---|
 | Single Layer potential | `kappa * E1 + (1/kappa) * E2` |
-|  | `E1 = HelmholtzSL(uHDiv.Trace()*ds, kappa)(j)` |
-|  | `E2 = grad( HelmholtzSL(div(uHDiv.Trace())*ds, kappa)(j) )` |
+|  | `E1 = HelmholtzSL(uHDiv*ds, kappa)(j)` |
+|  | `E2 = grad( HelmholtzSL(div(uHDiv)*ds, kappa)(j) )` |
 | Double Layer potential | `curl(HelmholtzSL(Cross(n,uHCurl.Trace())*ds, kappa))(m)`  |
 
 Notes:

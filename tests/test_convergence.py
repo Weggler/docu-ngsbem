@@ -5,6 +5,7 @@ import pytest
 from convergence_timing.Laplace_DtN_Convergence import run_laplace_dtn
 from convergence_timing.Laplace_NtD_Convergence import run_laplace_ntd
 from convergence_timing.Maxwell_Mie_Convergence import run_maxwell_mie
+from convergence_timing.Maxwell_Mie_Farfield_Convergence import run_maxwell_mie_farfield
 
 
 def convergence_order(results):
@@ -23,6 +24,8 @@ def convergence_order(results):
         pytest.param(run_laplace_dtn, 3, 3.0, id="laplace-dtn-high-order"),
         pytest.param(run_laplace_ntd, 3, 3.0, id="laplace-ntd-high-order"),
         pytest.param(run_maxwell_mie, 3, 4.0, id="maxwell-mie-high-order"),
+        pytest.param(run_maxwell_mie_farfield, 1, 3.0, id="maxwell-mie-farfield"),
+        pytest.param(run_maxwell_mie_farfield, 2, 5.0, id="maxwell-mie-farfield-high-order"),
     ],
 )
 def test_convergence(runner, order, expected_order):
