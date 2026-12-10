@@ -46,18 +46,19 @@ kappa = 5.0
 E_inc = CF((1, 0, 0)) * exp(1j * kappa * z)
 
 
-def solve_maxwell_mie(order, n):
+def solve_maxwell_mie(order, n, curve_order=4):
     """Solve the EFIE for the surface current on the mesh of refinement level n.
 
     Returns (mesh, j, h, elapsed), where j is the solution of V j = -M E_inc as it enters the
     representation formula E = SL(j), h the mesh size and elapsed the time for assembly and solve.
+    The sphere is approximated by elements curved with polynomial order curve_order.
     """
     requested_maxh = 0.2 / n
     mesh = Mesh(
         OCCGeometry(sp).GenerateMesh(
             maxh=requested_maxh, perfstepsend=meshing.MeshingStep.MESHSURFACE
         )
-    ).Curve(4)
+    ).Curve(curve_order)
     h = max_mesh_size(mesh)
     fesHDiv = HDivSurface(mesh, order=order, complex=True)
     uHDiv, vHDiv = fesHDiv.TnT()

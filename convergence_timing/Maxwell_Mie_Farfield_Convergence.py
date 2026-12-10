@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Convergence of the far field pattern for the scattering of a plane wave at a PEC sphere.
 
-Same boundary value problem and discretisation as Maxwell_Mie_Convergence.py. Instead of the surface
+Same boundary value problem and discretisation as Maxwell_Mie_Convergence.py (sphere curved with order max(4, 2p)). Instead of the surface
 current, the far field pattern E_inf(theta, phi) of the scattered field is compared with the Mie series
 (mie_farfield.py).
 """
@@ -47,7 +47,7 @@ def far_field(j, mesh, theta, phi, intorder):
 
 
 def run_maxwell_mie_farfield(order, n):
-    mesh, j, h, elapsed = solve_maxwell_mie(order, n)
+    mesh, j, h, elapsed = solve_maxwell_mie(order, n, curve_order=max(4, 2 * order))
 
     theta, phi, weight = directions()
     E = far_field(j, mesh, theta, phi, intorder=2 * order + 8)
