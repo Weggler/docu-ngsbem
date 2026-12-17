@@ -128,8 +128,7 @@ def pec_neumann_trace(points, kappa, radius, k_hat=(0, 0, 1), e_vec=(1, 0, 0), n
     dependence. The returned trace equals kappa times the unknown in the
     existing NGSolve EFIE test. It is not the physical current n x H.
 
-    The series is translated from mie.cpp;
-    arbitrary transverse complex polarisation is obtained by linearity and
+    Arbitrary transverse complex polarisation is obtained by linearity and
     rotational symmetry. Inputs must lie on the exact sphere.
     """
     pts = np.asarray(points, dtype=float)
