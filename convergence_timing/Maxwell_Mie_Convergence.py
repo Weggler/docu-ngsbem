@@ -5,45 +5,48 @@ import netgen.meshing as meshing
 from ngsolve import *
 from ngsolve.bem import *
 from ngsolve.krylovspace import GMRes
-from ngsolve.fem import CompilePythonModule
 from pathlib import Path
-import sys
 import time
+import numpy as np
+
+from mie_reference import pec_neumann_trace
 
 from convergence_timing.common import append_results, max_mesh_size
 
 csv_path = Path("bem_results.csv")
-miecurrent = None
-
-def get_mie_current():
-    global miecurrent
-
-    if miecurrent is None:
-        source = "mie_ngs.cpp" if sys.platform == "darwin" else "mie.cpp"
-        source_path = Path(__file__).with_name(source)
-
-        if not source_path.exists():
-            raise FileNotFoundError(
-                f"Mie implementation not found for platform {sys.platform!r}: "
-                f"{source_path}"
-            )
-
-        txt = source_path.read_text()
-
-        mie = CompilePythonModule(
-            txt,
-            init_function_name="Mie",
-            add_header=False,
-        )
-
-        miecurrent = mie.MieCurrent()
-
-    return miecurrent
 
 # Scattering on a sphere
-sp = Sphere((0, 0, 0), 0.25)
+radius = 0.25
+sp = Sphere((0, 0, 0), radius)
 kappa = 5.0
 E_inc = CF((1, 0, 0)) * exp(1j * kappa * z)
+
+
+
+def current_error(mesh, current, *, kappa, radius, k_hat=(0, 0, 1), e_vec=(1, 0, 0), intorder=12):
+    """NGSolve adapter: compute the absolute L2 error against the exact-sphere Mie trace.
+
+    Quadrature points on the curved mesh are radially projected to the sphere;
+    vectors are compared in Cartesian coordinates on the discrete surface.
+    Geometry, trace comparison and quadrature errors therefore remain included.
+    """
+    coords, values, weights = [], [], []
+    xyz = CoefficientFunction((x, y, z))
+    rules = {}
+    for element in mesh.Elements(BND):
+        if element.type not in rules:
+            rules[element.type] = IntegrationRule(element.type, intorder)
+        ir = rules[element.type]
+        trafo = mesh.GetTrafo(ElementId(BND, element.nr))
+        mapped = trafo(ir)
+        coords.append(np.asarray(xyz(mapped)))
+        values.append(np.asarray(current(mapped)))
+        weights.extend(ip.weight * trafo(ip).measure for ip in ir)
+    coords = np.concatenate(coords)
+    values = np.concatenate(values)
+    points = radius * coords / np.linalg.norm(coords, axis=-1, keepdims=True)
+    reference = pec_neumann_trace(points, kappa, radius, k_hat, e_vec)
+    return float(np.sqrt(np.sum(np.asarray(weights) * np.sum(np.abs(values-reference)**2, axis=-1))))
 
 
 def solve_maxwell_mie(order, n, curve_order=4):
@@ -106,13 +109,12 @@ def solve_maxwell_mie(order, n, curve_order=4):
 
 
 def run_maxwell_mie(order, n):
-    reference_current = get_mie_current()
     mesh, j, h, elapsed = solve_maxwell_mie(order, n)
     fesHDiv = j.space
 
     j.vec[:] *= kappa
 
-    error = sqrt(Integrate(Norm(j - reference_current) ** 2, mesh, BND))
+    error = current_error(mesh, j, kappa=kappa, radius=radius, intorder=2 * order + 10)
     print(order, fesHDiv.ndof, error)
 
     return {

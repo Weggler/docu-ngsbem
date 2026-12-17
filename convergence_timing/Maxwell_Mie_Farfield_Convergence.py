@@ -3,20 +3,19 @@
 
 Same boundary value problem and discretisation as Maxwell_Mie_Convergence.py (sphere curved with order max(4, 2p)). Instead of the surface
 current, the far field pattern E_inf(theta, phi) of the scattered field is compared with the Mie series
-(mie_farfield.py).
+(mie_reference.py).
 """
 
 from ngsolve import *
 from pathlib import Path
 import numpy as np
 
-from convergence_timing import mie_farfield
+import mie_reference
 from convergence_timing.common import append_results
-from convergence_timing.Maxwell_Mie_Convergence import kappa, solve_maxwell_mie
+from convergence_timing.Maxwell_Mie_Convergence import kappa, radius, solve_maxwell_mie
 
 csv_path = Path("bem_results.csv")
 
-radius = 0.25                                 # sphere of Maxwell_Mie_Convergence.py
 k_hat, e_vec = (0, 0, 1), (1, 0, 0)           # E_inc = (1,0,0) exp(i kappa z)
 
 
@@ -51,7 +50,7 @@ def run_maxwell_mie_farfield(order, n):
 
     theta, phi, weight = directions()
     E = far_field(j, mesh, theta, phi, intorder=2 * order + 8)
-    E_ref = np.array(mie_farfield.far_field(kappa, radius, k_hat, e_vec, theta, phi))
+    E_ref = np.array(mie_reference.far_field(kappa, radius, k_hat, e_vec, theta, phi))
 
     # relative L2 error of the far field pattern on the unit sphere
     error = np.sqrt(np.sum(weight * np.abs(E - E_ref) ** 2) / np.sum(weight * np.abs(E_ref) ** 2))
