@@ -50,6 +50,10 @@ build/
 .DS_Store
 Thumbs.db
 
+# Local scattering reference and experiments
+/scattering/Herschlein2002.pdf
+/scattering/experimental/
+
 # -----------------------------------------------------------------------------
 # Separate private repository
 # -----------------------------------------------------------------------------
